@@ -1,570 +1,740 @@
 <!DOCTYPE html>
 <html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>AZKO Scanner</title>
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+>
+
+<title>
+AZKO Scanner
+</title>
+
 
 <style>
+
 *{
   box-sizing:border-box;
 }
 
+
 body{
   margin:0;
-  font-family:Arial,sans-serif;
+
+  font-family:
+    Arial,
+    sans-serif;
+
   background:#f4f7fb;
+
   color:#172033;
 }
 
-header{
-  background:#0b63ce;
-  color:white;
+
+.header{
+  background:#07366f;
+
+  color:#fff;
+
   padding:18px;
+
   text-align:center;
 }
 
-header h1{
+
+.header h2{
   margin:0;
-  font-size:24px;
 }
 
-header p{
+
+.header p{
   margin:6px 0 0;
-  font-size:13px;
-  opacity:.9;
+
+  font-size:12px;
+
+  opacity:.8;
 }
+
 
 .container{
-  max-width:500px;
-  margin:auto;
-  padding:18px;
+  padding:15px;
 }
 
-.card{
-  background:white;
-  border-radius:15px;
-  padding:18px;
-  box-shadow:0 4px 15px #0001;
-}
 
-.mode{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-bottom:15px;
-}
-
-.mode button{
-  border:0;
-  padding:13px;
-  border-radius:10px;
-  font-weight:bold;
-  cursor:pointer;
-  background:#e9eef6;
-  color:#172033;
-}
-
-.mode button.active{
-  background:#0b63ce;
-  color:white;
-}
-
-#reader{
-  width:100%;
-  min-height:300px;
+.scanner{
   background:#000;
-  border-radius:12px;
+
+  border-radius:15px;
+
   overflow:hidden;
+
+  position:relative;
+
+  min-height:320px;
 }
+
+
+video{
+  width:100%;
+
+  height:320px;
+
+  object-fit:cover;
+
+  display:block;
+}
+
+
+.scan-line{
+  position:absolute;
+
+  left:10%;
+
+  right:10%;
+
+  top:50%;
+
+  height:2px;
+
+  background:#22c55e;
+
+  box-shadow:
+    0 0 8px #22c55e;
+
+  z-index:2;
+}
+
+
+.corner{
+  position:absolute;
+
+  width:45px;
+
+  height:45px;
+
+  border-color:#fff;
+
+  z-index:3;
+}
+
+
+.c1{
+  left:12%;
+  top:25%;
+
+  border-left:3px solid;
+  border-top:3px solid;
+}
+
+
+.c2{
+  right:12%;
+  top:25%;
+
+  border-right:3px solid;
+  border-top:3px solid;
+}
+
+
+.c3{
+  left:12%;
+  bottom:25%;
+
+  border-left:3px solid;
+  border-bottom:3px solid;
+}
+
+
+.c4{
+  right:12%;
+  bottom:25%;
+
+  border-right:3px solid;
+  border-bottom:3px solid;
+}
+
 
 .status{
-  margin-top:14px;
+  margin-top:12px;
+
   padding:12px;
+
   border-radius:10px;
+
+  background:#fff;
+
   text-align:center;
+
   font-size:13px;
+
   font-weight:bold;
 }
 
-.info{
-  background:#eff6ff;
-  color:#1d4ed8;
-}
 
-.success{
-  background:#ecfdf5;
+.ok{
+  background:#ecfdf3;
+
   color:#166534;
 }
 
-.error{
+
+.err{
   background:#fef2f2;
+
   color:#991b1b;
 }
 
-.result{
-  margin-top:15px;
+
+.warning{
+  background:#fff7ed;
+
+  color:#9a3412;
 }
 
-.result label{
-  display:block;
-  font-size:12px;
-  font-weight:bold;
-  margin-bottom:5px;
-}
 
-.result input{
-  width:100%;
-  padding:12px;
-  border:1px solid #d5dce8;
-  border-radius:8px;
-  font-size:16px;
-}
-
-.actions{
+.buttons{
   display:flex;
+
   gap:8px;
+
   margin-top:12px;
 }
 
-.actions button{
+
+button{
   flex:1;
+
   border:0;
-  padding:12px;
+
   border-radius:9px;
+
+  padding:12px;
+
   font-weight:bold;
+
   cursor:pointer;
 }
 
-.btn-blue{
-  background:#0b63ce;
-  color:white;
+
+.primary{
+  background:#0969d7;
+
+  color:#fff;
 }
 
-.btn-gray{
-  background:#e9eef6;
+
+.gray{
+  background:#e5e7eb;
+
   color:#172033;
 }
 
-.note{
-  margin-top:14px;
-  font-size:12px;
-  color:#64748b;
+
+.result{
+  margin-top:12px;
+
+  background:#fff;
+
+  border-radius:10px;
+
+  padding:12px;
+
   text-align:center;
-  line-height:1.5;
 }
 
-#cameraError{
-  display:none;
+
+.result-code{
+  font-size:22px;
+
+  font-weight:bold;
+
+  word-break:break-all;
+
+  margin-top:5px;
 }
 
-@media(max-width:400px){
-  .mode{
-    grid-template-columns:1fr;
-  }
-}
 </style>
+
+
+<!--
+  ZXing browser library
+-->
+<script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script>
+
 </head>
+
 
 <body>
 
-<header>
-  <h1>📷 AZKO SCANNER</h1>
-  <p>Scanner Artikel & Lokasi</p>
-</header>
 
-<div class="container">
+<div class="header">
 
-  <div class="card">
+<h2>
+📷 AZKO Scanner
+</h2>
 
-    <div class="mode">
-
-      <button
-        id="btnArtikel"
-        class="active"
-        onclick="setMode('artikel')">
-        📦 SCAN ARTIKEL
-      </button>
-
-      <button
-        id="btnLokasi"
-        onclick="setMode('lokasi')">
-        📍 SCAN LOKASI
-      </button>
-
-    </div>
-
-    <div id="reader"></div>
-
-    <div id="status" class="status info">
-      Siap scan ARTIKEL
-    </div>
-
-    <div id="cameraError" class="status error">
-      Kamera tidak dapat dibuka.
-      <br><br>
-      Pastikan izin kamera sudah diberikan kepada browser.
-    </div>
-
-    <div class="result">
-
-      <label>Hasil Scan</label>
-
-      <input
-        id="result"
-        type="text"
-        readonly
-        placeholder="Belum ada hasil scan">
-
-    </div>
-
-    <div class="actions">
-
-      <button
-        class="btn-gray"
-        onclick="clearResult()">
-        Bersihkan
-      </button>
-
-      <button
-        class="btn-blue"
-        onclick="closeScanner()">
-        Selesai
-      </button>
-
-    </div>
-
-    <div class="note">
-      Arahkan kamera ke barcode/QR Code.<br>
-      Untuk lokasi, pilih <b>SCAN LOKASI</b> terlebih dahulu.
-    </div>
-
-  </div>
+<p>
+Scan Barcode / QR Code
+</p>
 
 </div>
 
-<!-- LIBRARY SCANNER -->
-<script src="https://unpkg.com/html5-qrcode"></script>
+
+<div class="container">
+
+
+<div class="scanner">
+
+<video
+  id="video"
+  autoplay
+  muted
+  playsinline
+></video>
+
+
+<div class="scan-line"></div>
+
+<div class="corner c1"></div>
+<div class="corner c2"></div>
+<div class="corner c3"></div>
+<div class="corner c4"></div>
+
+</div>
+
+
+<div
+  id="status"
+  class="status warning"
+>
+Menyiapkan kamera...
+</div>
+
+
+<div
+  id="result"
+  class="result"
+  style="display:none"
+>
+
+<div>
+Hasil Scan
+</div>
+
+<div
+  id="resultCode"
+  class="result-code"
+></div>
+
+</div>
+
+
+<div class="buttons">
+
+<button
+  class="primary"
+  onclick="startScanner()"
+>
+▶ Mulai Kamera
+</button>
+
+
+<button
+  class="gray"
+  onclick="stopScanner()"
+>
+■ Stop
+</button>
+
+</div>
+
+
+</div>
+
 
 <script>
 
-let scanner = null;
 
-let mode = 'artikel';
+// ==================================================
+// VARIABEL
+// ==================================================
+
+let codeReader = null;
+
+let controls = null;
 
 let scanning = false;
 
-let lastCode = '';
 
-
-// ======================================================
+// ==================================================
 // ELEMENT
-// ======================================================
+// ==================================================
 
-const reader = document.getElementById('reader');
-
-const result = document.getElementById('result');
-
-const statusBox = document.getElementById('status');
-
-const btnArtikel = document.getElementById('btnArtikel');
-
-const btnLokasi = document.getElementById('btnLokasi');
+const video =
+  document.getElementById(
+    'video'
+  );
 
 
-// ======================================================
-// MODE SCAN
-// ======================================================
+const status =
+  document.getElementById(
+    'status'
+  );
 
-function setMode(type){
 
-  mode = type;
+const result =
+  document.getElementById(
+    'result'
+  );
 
-  btnArtikel.classList.remove('active');
 
-  btnLokasi.classList.remove('active');
+const resultCode =
+  document.getElementById(
+    'resultCode'
+  );
 
-  if(type === 'artikel'){
 
-    btnArtikel.classList.add('active');
+// ==================================================
+// TARGET
+// ==================================================
 
-    statusBox.textContent = 'Siap scan ARTIKEL';
+const params =
+  new URLSearchParams(
+    window.location.search
+  );
 
-  }else{
 
-    btnLokasi.classList.add('active');
+const target =
+  params.get('target')
+  || 'artikel';
 
-    statusBox.textContent = 'Siap scan LOKASI';
 
-  }
+if(target === 'location'){
 
-  statusBox.className = 'status info';
-
-  result.value = '';
-
-  lastCode = '';
+  status.textContent =
+    '📍 Mode Scan Lokasi';
 
 }
 
 
-// ======================================================
+else{
+
+  status.textContent =
+    '📦 Mode Scan Artikel';
+
+}
+
+
+// ==================================================
 // START CAMERA
-// ======================================================
+// ==================================================
 
 async function startScanner(){
 
+  if(scanning){
+    return;
+  }
+
+
+  scanning = true;
+
+
+  status.className =
+    'status warning';
+
+
+  status.textContent =
+    'Meminta izin kamera...';
+
+
   try{
 
-    scanner = new Html5Qrcode("reader");
+    if(
+      !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia
+    ){
 
-    const cameras = await Html5Qrcode.getCameras();
-
-    if(!cameras || cameras.length === 0){
-
-      throw new Error('Kamera tidak ditemukan');
-
-    }
-
-    // Prioritaskan kamera belakang
-    let cameraId = cameras[0].id;
-
-    const backCamera = cameras.find(camera => {
-
-      const name = String(camera.label || '').toLowerCase();
-
-      return (
-        name.includes('back') ||
-        name.includes('rear') ||
-        name.includes('environment')
+      throw new Error(
+        'Browser tidak mendukung kamera.'
       );
 
-    });
+    }
 
-    if(backCamera){
 
-      cameraId = backCamera.id;
+    // Minta izin kamera
+    const stream =
+      await navigator
+        .mediaDevices
+        .getUserMedia({
+
+          video:{
+            facingMode:{
+              ideal:'environment'
+            }
+          },
+
+          audio:false
+
+        });
+
+
+    // Pasang stream ke video
+    video.srcObject =
+      stream;
+
+
+    await video.play();
+
+
+    status.className =
+      'status ok';
+
+
+    status.textContent =
+      '✓ Kamera aktif. Arahkan kamera ke barcode / QR.';
+
+
+    // ZXing
+    codeReader =
+      new ZXingBrowser.BrowserMultiFormatReader();
+
+
+    controls =
+      await codeReader.decodeFromVideoElement(
+        video,
+        function(resultData, error){
+
+          if(resultData){
+
+            handleResult(
+              resultData.text
+            );
+
+          }
+
+        }
+      );
+
+
+  }catch(err){
+
+    scanning = false;
+
+
+    console.error(err);
+
+
+    status.className =
+      'status err';
+
+
+    if(
+      err.name ===
+      'NotAllowedError'
+    ){
+
+      status.textContent =
+        '❌ Kamera ditolak. Izinkan kamera di browser lalu tekan Mulai Kamera.';
 
     }
 
-    await scanner.start(
+    else if(
+      err.name ===
+      'NotFoundError'
+    ){
 
-      cameraId,
+      status.textContent =
+        '❌ Kamera tidak ditemukan pada perangkat.';
+
+    }
+
+    else{
+
+      status.textContent =
+        '❌ Kamera gagal dibuka: ' +
+        err.message;
+
+    }
+
+  }
+
+}
+
+
+// ==================================================
+// HASIL SCAN
+// ==================================================
+
+function handleResult(code){
+
+  if(!code){
+    return;
+  }
+
+
+  code =
+    String(code)
+      .trim();
+
+
+  if(!code){
+    return;
+  }
+
+
+  result.style.display =
+    'block';
+
+
+  resultCode.textContent =
+    code;
+
+
+  status.className =
+    'status ok';
+
+
+  status.textContent =
+    '✓ Scan berhasil: ' +
+    code;
+
+
+  // Kirim ke halaman Google Apps Script
+  if(
+    window.opener &&
+    !window.opener.closed
+  ){
+
+    window.opener.postMessage(
 
       {
-        fps:10,
+        type:
+          'AZKO_BARCODE',
 
-        qrbox:function(viewfinderWidth,viewfinderHeight){
+        barcode:
+          code,
 
-          const size = Math.min(
-            viewfinderWidth,
-            viewfinderHeight
-          ) * 0.75;
-
-          return {
-            width:size,
-            height:size
-          };
-
-        },
-
-        aspectRatio:1.0
+        target:
+          target
 
       },
 
-      onScanSuccess,
-
-      onScanFailure
-
-    );
-
-    scanning = true;
-
-    document.getElementById('cameraError').style.display='none';
-
-    statusBox.textContent =
-      mode === 'artikel'
-      ? '📦 Kamera aktif — Scan ARTIKEL'
-      : '📍 Kamera aktif — Scan LOKASI';
-
-    statusBox.className='status info';
-
-  }catch(error){
-
-    console.error(error);
-
-    document.getElementById('cameraError').style.display='block';
-
-    statusBox.textContent='Kamera gagal dibuka';
-
-    statusBox.className='status error';
-
-  }
-
-}
-
-
-// ======================================================
-// SCAN BERHASIL
-// ======================================================
-
-function onScanSuccess(decodedText, decodedResult){
-
-  const code = String(decodedText || '').trim();
-
-  if(!code){
-
-    return;
-
-  }
-
-  // cegah hasil scan yang sama berulang kali
-  if(code === lastCode){
-
-    return;
-
-  }
-
-  lastCode = code;
-
-  result.value = code;
-
-  statusBox.textContent =
-    mode === 'artikel'
-    ? '✓ Artikel berhasil discan: ' + code
-    : '✓ Lokasi berhasil discan: ' + code;
-
-  statusBox.className='status success';
-
-  sendToParent(code);
-
-}
-
-
-// ======================================================
-// SCAN GAGAL
-// ======================================================
-
-function onScanFailure(error){
-
-  // Sengaja dikosongkan.
-  // html5-qrcode akan terus mencari barcode.
-}
-
-
-// ======================================================
-// KIRIM KE GOOGLE APPS SCRIPT
-// ======================================================
-
-function sendToParent(code){
-
-  const data = {
-
-    type: mode === 'lokasi'
-      ? 'AZKO_LOKASI'
-      : 'AZKO_BARCODE',
-
-    barcode: code,
-
-    lokasi: code,
-
-    mode: mode
-
-  };
-
-  console.log('Kirim ke parent:',data);
-
-  if(window.opener){
-
-    window.opener.postMessage(
-      data,
       '*'
+
     );
 
   }
 
-  // Beri sedikit waktu agar parent menerima data
-  setTimeout(function(){
 
-    if(mode === 'artikel'){
+  // Stop scanner
+  stopScanner();
 
-      statusBox.textContent =
-        '✓ Artikel terkirim. Scanner siap scan berikutnya.';
 
-    }else{
+  // Tunggu sedikit lalu tutup
+  setTimeout(
+    function(){
 
-      statusBox.textContent =
-        '✓ Lokasi terkirim. Scanner siap scan berikutnya.';
+      try{
 
-    }
+        window.close();
 
-    statusBox.className='status success';
+      }catch(e){}
 
-    lastCode='';
-
-  },800);
+    },
+    500
+  );
 
 }
 
 
-// ======================================================
-// BERSIHKAN
-// ======================================================
+// ==================================================
+// STOP
+// ==================================================
 
-function clearResult(){
+function stopScanner(){
 
-  result.value='';
+  scanning = false;
 
-  lastCode='';
-
-  statusBox.textContent =
-    mode === 'artikel'
-    ? 'Siap scan ARTIKEL'
-    : 'Siap scan LOKASI';
-
-  statusBox.className='status info';
-
-}
-
-
-// ======================================================
-// TUTUP SCANNER
-// ======================================================
-
-async function closeScanner(){
 
   try{
 
-    if(scanner && scanning){
+    if(controls){
 
-      await scanner.stop();
+      controls.stop();
 
-      scanning=false;
+      controls = null;
 
     }
 
-  }catch(e){
+  }catch(e){}
 
-    console.log(e);
+
+  try{
+
+    if(codeReader){
+
+      codeReader.reset();
+
+      codeReader = null;
+
+    }
+
+  }catch(e){}
+
+
+  if(video.srcObject){
+
+    video.srcObject
+      .getTracks()
+      .forEach(
+        function(track){
+
+          track.stop();
+
+        }
+      );
+
+    video.srcObject =
+      null;
 
   }
-
-  window.close();
 
 }
 
 
-// ======================================================
-// JALANKAN
-// ======================================================
+// ==================================================
+// START OTOMATIS
+// ==================================================
 
-window.addEventListener('load',function(){
+window.addEventListener(
+  'load',
+  function(){
 
-  startScanner();
+    setTimeout(
+      startScanner,
+      500
+    );
 
-});
+  }
+);
+
+
+// ==================================================
+// PAGE CLOSE
+// ==================================================
+
+window.addEventListener(
+  'beforeunload',
+  stopScanner
+);
 
 </script>
 
+
 </body>
+
 </html>
