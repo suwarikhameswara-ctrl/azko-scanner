@@ -1,570 +1,256 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
-<title>AZKO Scanner</title>
-
+<title>AZKO Inventory</title>
+<script src="https://unpkg.com/html5-qrcode" defer></script>
 <style>
-*{
-  box-sizing:border-box;
-}
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f4f7fb;
-  color:#172033;
-}
-
-header{
-  background:#0b63ce;
-  color:white;
-  padding:18px;
-  text-align:center;
-}
-
-header h1{
-  margin:0;
-  font-size:24px;
-}
-
-header p{
-  margin:6px 0 0;
-  font-size:13px;
-  opacity:.9;
-}
-
-.container{
-  max-width:500px;
-  margin:auto;
-  padding:18px;
-}
-
-.card{
-  background:white;
-  border-radius:15px;
-  padding:18px;
-  box-shadow:0 4px 15px #0001;
-}
-
-.mode{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-bottom:15px;
-}
-
-.mode button{
-  border:0;
-  padding:13px;
-  border-radius:10px;
-  font-weight:bold;
-  cursor:pointer;
-  background:#e9eef6;
-  color:#172033;
-}
-
-.mode button.active{
-  background:#0b63ce;
-  color:white;
-}
-
-#reader{
-  width:100%;
-  min-height:300px;
-  background:#000;
-  border-radius:12px;
-  overflow:hidden;
-}
-
-.status{
-  margin-top:14px;
-  padding:12px;
-  border-radius:10px;
-  text-align:center;
-  font-size:13px;
-  font-weight:bold;
-}
-
-.info{
-  background:#eff6ff;
-  color:#1d4ed8;
-}
-
-.success{
-  background:#ecfdf5;
-  color:#166534;
-}
-
-.error{
-  background:#fef2f2;
-  color:#991b1b;
-}
-
-.result{
-  margin-top:15px;
-}
-
-.result label{
-  display:block;
-  font-size:12px;
-  font-weight:bold;
-  margin-bottom:5px;
-}
-
-.result input{
-  width:100%;
-  padding:12px;
-  border:1px solid #d5dce8;
-  border-radius:8px;
-  font-size:16px;
-}
-
-.actions{
-  display:flex;
-  gap:8px;
-  margin-top:12px;
-}
-
-.actions button{
-  flex:1;
-  border:0;
-  padding:12px;
-  border-radius:9px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-.btn-blue{
-  background:#0b63ce;
-  color:white;
-}
-
-.btn-gray{
-  background:#e9eef6;
-  color:#172033;
-}
-
-.note{
-  margin-top:14px;
-  font-size:12px;
-  color:#64748b;
-  text-align:center;
-  line-height:1.5;
-}
-
-#cameraError{
-  display:none;
-}
-
-@media(max-width:400px){
-  .mode{
-    grid-template-columns:1fr;
-  }
-}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#172033}
+.app{min-height:100vh;display:flex}.side{width:230px;background:#07101f;color:#fff;padding:24px 12px}
+.brand{font-size:30px;font-weight:800;padding:0 12px 22px;border-bottom:1px solid #263246;margin-bottom:18px}
+.brand small{display:block;color:#91a0b8;font-size:11px;letter-spacing:2px;margin-top:4px}
+.nav button{display:block;width:100%;border:0;background:transparent;color:#b8c6da;padding:13px;border-radius:9px;text-align:left;font-weight:700;margin:5px 0;cursor:pointer}
+.nav button.active,.nav button:hover{background:#0d4da8;color:#fff}
+.main{flex:1;padding:28px;min-width:0}.top{display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:22px}
+h1{margin:0;font-size:30px}.sub{color:#667085;margin-top:5px}.status{padding:8px 12px;border-radius:20px;background:#e9eef6;color:#52627a;font-size:12px;font-weight:700}.ok{background:#dcfce7;color:#166534}.bad{background:#fee2e2;color:#991b1b}
+.card{background:#fff;border:1px solid #e5eaf1;border-radius:15px;box-shadow:0 8px 25px #1018280f;margin-bottom:20px}.head{padding:17px 20px;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between}.body{padding:20px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#edf2f7;padding:5px;border-radius:10px;margin-bottom:20px}.switch button{border:0;padding:12px;border-radius:8px;background:transparent;font-weight:800;color:#667085;cursor:pointer}.switch .in.active{background:#087f3f;color:#fff}.switch .out.active{background:#b42318;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.full{grid-column:1/-1}label{display:block;font-size:13px;font-weight:800;margin-bottom:7px;color:#344054}
+input{width:100%;height:45px;border:1px solid #cfd7e3;border-radius:8px;padding:0 12px;outline:0}input:focus{border-color:#1677ff;box-shadow:0 0 0 3px #1677ff1f}input[readonly]{background:#f7f9fc}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px}.btn{border:0;border-radius:8px;padding:0 15px;min-height:44px;font-weight:800;cursor:pointer}.blue{background:#0d4da8;color:#fff}.green{background:#087f3f;color:#fff}.red{background:#b42318;color:#fff}.light{background:#edf2f7;color:#344054}.btn:disabled{opacity:.55;cursor:not-allowed}
+.help{font-size:12px;color:#667085;margin-top:6px}.info{display:grid;grid-template-columns:1.5fr .7fr .7fr;gap:10px;margin-top:15px}.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:11px}.box small{display:block;color:#667085;font-weight:800;font-size:10px;text-transform:uppercase;margin-bottom:4px}.box b{word-break:break-word}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.table{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:11px 13px;border-bottom:1px solid #edf0f5;text-align:left;font-size:13px;white-space:nowrap}th{background:#f8fafc;font-size:11px;color:#475467}.empty{text-align:center;color:#98a2b3;padding:25px}
+.modal{display:none;position:fixed;inset:0;background:#020617b8;z-index:10;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.scanbox{width:min(620px,100%);background:#07101f;color:#fff;border-radius:15px;overflow:hidden}.scanhead{padding:15px 18px;display:flex;justify-content:space-between;align-items:center}.scanhead h3{margin:0}.close{background:none;border:0;color:#fff;font-size:28px;cursor:pointer}#reader{background:#000;min-height:280px}#reader video{width:100%!important;height:auto!important}.scanmsg{text-align:center;color:#cbd5e1;padding:13px;font-size:13px}.scanfoot{padding:0 18px 18px}.toast{position:fixed;right:18px;bottom:18px;background:#101828;color:#fff;padding:13px 16px;border-radius:9px;display:none;z-index:20;max-width:380px}.toast.show{display:block}.toast.ok{background:#087f3f}.toast.bad{background:#b42318}
+@media(max-width:700px){.side{width:75px;padding:12px 7px}.brand{font-size:20px;text-align:center;padding:8px 0 15px}.brand small{display:none}.nav button{text-align:center;font-size:0}.nav button:first-letter{font-size:20px}.main{padding:15px}.grid,.info{grid-template-columns:1fr}.full{grid-column:auto}.top{align-items:flex-start}.status{display:none}}
+@media(max-width:480px){.app{display:block}.side{width:100%;padding:8px}.brand{display:none}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav button{margin:0;padding:9px}.nav button:after{content:attr(data-label);display:block;font-size:9px;margin-top:2px}.row{grid-template-columns:1fr}.row .btn{width:100%}.actions{flex-direction:column-reverse}.actions .btn{width:100%}}
 </style>
 </head>
-
 <body>
-
-<header>
-  <h1>📷 AZKO SCANNER</h1>
-  <p>Scanner Artikel & Lokasi</p>
-</header>
-
-<div class="container">
-
-  <div class="card">
-
-    <div class="mode">
-
-      <button
-        id="btnArtikel"
-        class="active"
-        onclick="setMode('artikel')">
-        📦 SCAN ARTIKEL
-      </button>
-
-      <button
-        id="btnLokasi"
-        onclick="setMode('lokasi')">
-        📍 SCAN LOKASI
-      </button>
-
-    </div>
-
-    <div id="reader"></div>
-
-    <div id="status" class="status info">
-      Siap scan ARTIKEL
-    </div>
-
-    <div id="cameraError" class="status error">
-      Kamera tidak dapat dibuka.
-      <br><br>
-      Pastikan izin kamera sudah diberikan kepada browser.
-    </div>
-
-    <div class="result">
-
-      <label>Hasil Scan</label>
-
-      <input
-        id="result"
-        type="text"
-        readonly
-        placeholder="Belum ada hasil scan">
-
-    </div>
-
-    <div class="actions">
-
-      <button
-        class="btn-gray"
-        onclick="clearResult()">
-        Bersihkan
-      </button>
-
-      <button
-        class="btn-blue"
-        onclick="closeScanner()">
-        Selesai
-      </button>
-
-    </div>
-
-    <div class="note">
-      Arahkan kamera ke barcode/QR Code.<br>
-      Untuk lokasi, pilih <b>SCAN LOKASI</b> terlebih dahulu.
-    </div>
-
+<div class="app">
+<aside class="side">
+  <div class="brand">AZKO<small>INVENTORY</small></div>
+  <div class="nav">
+    <button class="active" data-label="Transaksi" onclick="section('transaksi')">▣</button>
+    <button data-label="Riwayat" onclick="section('riwayat')">☷</button>
+    <button data-label="Tes API" onclick="testApi()">●</button>
+    <button data-label="Bersihkan" onclick="resetForm()">↻</button>
   </div>
+</aside>
 
+<main class="main">
+<div class="top">
+  <div><h1>AZKO Inventory</h1><div class="sub">Barang masuk dan barang keluar</div></div>
+  <div id="status" class="status">● API belum dicek</div>
 </div>
 
-<!-- LIBRARY SCANNER -->
-<script src="https://unpkg.com/html5-qrcode"></script>
+<section id="transaksi">
+<div class="card">
+<div class="head"><b>Input Transaksi</b><span id="mode">Barang Masuk</span></div>
+<div class="body">
+<div class="switch">
+<button id="masuk" class="in active" onclick="setType('MASUK')">↓ Barang Masuk</button>
+<button id="keluar" class="out" onclick="setType('KELUAR')">↑ Barang Keluar</button>
+</div>
+
+<div class="grid">
+<div class="full">
+<label>Artikel / Barcode *</label>
+<div class="row">
+<input id="artikel" placeholder="Ketik artikel atau scan barcode..." onkeydown="if(event.key==='Enter')cariArtikel()">
+<button class="btn blue" onclick="openScanner('artikel')">▣ Scan Artikel</button>
+</div>
+<div class="help">Contoh: 4932. Setelah scan, data dibaca dari MASTER BARANG.</div>
+</div>
+
+<div class="full">
+<label>Description</label><input id="description" readonly placeholder="Akan terisi otomatis">
+</div>
+
+<div><label>Departemen</label><input id="departemen" readonly></div>
+<div><label>Harga</label><input id="harga" readonly></div>
+<div><label>Stok Saat Ini</label><input id="stok" readonly value="0"></div>
+
+<div>
+<label>Lokasi *</label>
+<div class="row">
+<input id="lokasi" placeholder="Ketik atau scan lokasi...">
+<button class="btn blue" onclick="openScanner('lokasi')">▣ Scan Lokasi</button>
+</div>
+<div class="help">Tidak memakai dropdown. Lokasi bisa diketik atau discan.</div>
+</div>
+
+<div><label>Quantity *</label><input id="qty" type="number" min="1" step="1" placeholder="Jumlah" oninput="qtyInfo()"></div>
+</div>
+
+<div class="info">
+<div class="box"><small>Artikel</small><b id="iArtikel">-</b></div>
+<div class="box"><small>Stok</small><b id="iStok">0</b></div>
+<div class="box"><small>Qty Input</small><b id="iQty">0</b></div>
+</div>
+
+<div class="actions">
+<button class="btn light" onclick="resetForm()">Bersihkan</button>
+<button id="save" class="btn green" onclick="saveTx()">✓ Simpan Barang Masuk</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="riwayat" style="display:none">
+<div class="card">
+<div class="head"><b>Riwayat Transaksi</b>
+<div><button class="btn light" onclick="loadTx('MASUK')">Masuk</button> <button class="btn light" onclick="loadTx('KELUAR')">Keluar</button></div>
+</div>
+<div class="table"><table><thead><tr><th>Tanggal</th><th>Artikel</th><th>Description</th><th>Departemen</th><th>Lokasi</th><th>Qty</th><th>Harga</th><th>Total</th></tr></thead>
+<tbody id="tbody"><tr><td colspan="8" class="empty">Pilih Masuk atau Keluar.</td></tr></tbody></table></div>
+</div>
+</section>
+</main>
+</div>
+
+<div id="modal" class="modal">
+<div class="scanbox">
+<div class="scanhead"><h3 id="scanTitle">Scan Artikel / Barcode</h3><button class="close" onclick="closeScanner()">×</button></div>
+<div id="reader"></div>
+<div id="scanMsg" class="scanmsg">Meminta izin kamera...</div>
+<div class="scanfoot"><button class="btn red" style="width:100%" onclick="closeScanner()">■ Stop Scanner</button></div>
+</div>
+</div>
+
+<div id="toast" class="toast"></div>
 
 <script>
+/*
+ * =========================================================
+ * WAJIB GANTI BARIS DI BAWAH INI DENGAN URL WEB APP
+ * GOOGLE APPS SCRIPT ANDA.
+ *
+ * Contoh:
+ * const API_URL='https://script.google.com/macros/s/AKfycb.../exec';
+ * =========================================================
+ */
+const API_URL='PASTE_URL_WEB_APP_APPS_SCRIPT_DI_SINI';
 
-let scanner = null;
+let type='MASUK', currentItem=null, scanner=null, scannerTarget=null, scannerRunning=false;
 
-let mode = 'artikel';
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#039;");
+const ready=()=>API_URL&&!API_URL.includes('PASTE_URL');
 
-let scanning = false;
-
-let lastCode = '';
-
-
-// ======================================================
-// ELEMENT
-// ======================================================
-
-const reader = document.getElementById('reader');
-
-const result = document.getElementById('result');
-
-const statusBox = document.getElementById('status');
-
-const btnArtikel = document.getElementById('btnArtikel');
-
-const btnLokasi = document.getElementById('btnLokasi');
-
-
-// ======================================================
-// MODE SCAN
-// ======================================================
-
-function setMode(type){
-
-  mode = type;
-
-  btnArtikel.classList.remove('active');
-
-  btnLokasi.classList.remove('active');
-
-  if(type === 'artikel'){
-
-    btnArtikel.classList.add('active');
-
-    statusBox.textContent = 'Siap scan ARTIKEL';
-
-  }else{
-
-    btnLokasi.classList.add('active');
-
-    statusBox.textContent = 'Siap scan LOKASI';
-
-  }
-
-  statusBox.className = 'status info';
-
-  result.value = '';
-
-  lastCode = '';
-
+function toast(msg,kind=''){
+  const t=$('toast');t.textContent=msg;t.className='toast show '+kind;
+  clearTimeout(window.tt);window.tt=setTimeout(()=>t.className='toast',4000);
 }
-
-
-// ======================================================
-// START CAMERA
-// ======================================================
-
-async function startScanner(){
-
+function section(x){
+  $('transaksi').style.display=x==='transaksi'?'':'none';
+  $('riwayat').style.display=x==='riwayat'?'':'none';
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav button')[x==='transaksi'?0:1].classList.add('active');
+}
+function setType(x){
+  type=x;
+  $('masuk').classList.toggle('active',x==='MASUK');
+  $('keluar').classList.toggle('active',x==='KELUAR');
+  $('mode').textContent=x==='MASUK'?'Barang Masuk':'Barang Keluar';
+  $('save').textContent=x==='MASUK'?'✓ Simpan Barang Masuk':'✓ Simpan Barang Keluar';
+  $('save').className='btn '+(x==='MASUK'?'green':'red');
+}
+async function getApi(p={}){
+  if(!ready())throw Error('URL Web App Apps Script belum dimasukkan ke index.html.');
+  const r=await fetch(API_URL+'?'+new URLSearchParams(p),{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();if(!d.success)throw Error(d.error||'API gagal');return d;
+}
+async function postApi(data){
+  if(!ready())throw Error('URL Web App Apps Script belum dimasukkan ke index.html.');
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();if(!d.success)throw Error(d.error||'API gagal');return d;
+}
+async function testApi(){
+  $('status').className='status';$('status').textContent='● Menghubungkan...';
+  try{const d=await getApi({});$('status').className='status ok';$('status').textContent='● API terhubung';toast(d.message||'API aktif','ok')}
+  catch(e){$('status').className='status bad';$('status').textContent='● API gagal';toast(e.message,'bad')}
+}
+async function cariArtikel(){
+  const a=$('artikel').value.trim();if(!a)return toast('Masukkan artikel atau barcode.','bad');
   try{
-
-    scanner = new Html5Qrcode("reader");
-
-    const cameras = await Html5Qrcode.getCameras();
-
-    if(!cameras || cameras.length === 0){
-
-      throw new Error('Kamera tidak ditemukan');
-
-    }
-
-    // Prioritaskan kamera belakang
-    let cameraId = cameras[0].id;
-
-    const backCamera = cameras.find(camera => {
-
-      const name = String(camera.label || '').toLowerCase();
-
-      return (
-        name.includes('back') ||
-        name.includes('rear') ||
-        name.includes('environment')
-      );
-
-    });
-
-    if(backCamera){
-
-      cameraId = backCamera.id;
-
-    }
-
-    await scanner.start(
-
-      cameraId,
-
-      {
-        fps:10,
-
-        qrbox:function(viewfinderWidth,viewfinderHeight){
-
-          const size = Math.min(
-            viewfinderWidth,
-            viewfinderHeight
-          ) * 0.75;
-
-          return {
-            width:size,
-            height:size
-          };
-
-        },
-
-        aspectRatio:1.0
-
-      },
-
-      onScanSuccess,
-
-      onScanFailure
-
-    );
-
-    scanning = true;
-
-    document.getElementById('cameraError').style.display='none';
-
-    statusBox.textContent =
-      mode === 'artikel'
-      ? '📦 Kamera aktif — Scan ARTIKEL'
-      : '📍 Kamera aktif — Scan LOKASI';
-
-    statusBox.className='status info';
-
-  }catch(error){
-
-    console.error(error);
-
-    document.getElementById('cameraError').style.display='block';
-
-    statusBox.textContent='Kamera gagal dibuka';
-
-    statusBox.className='status error';
-
-  }
-
-}
-
-
-// ======================================================
-// SCAN BERHASIL
-// ======================================================
-
-function onScanSuccess(decodedText, decodedResult){
-
-  const code = String(decodedText || '').trim();
-
-  if(!code){
-
-    return;
-
-  }
-
-  // cegah hasil scan yang sama berulang kali
-  if(code === lastCode){
-
-    return;
-
-  }
-
-  lastCode = code;
-
-  result.value = code;
-
-  statusBox.textContent =
-    mode === 'artikel'
-    ? '✓ Artikel berhasil discan: ' + code
-    : '✓ Lokasi berhasil discan: ' + code;
-
-  statusBox.className='status success';
-
-  sendToParent(code);
-
-}
-
-
-// ======================================================
-// SCAN GAGAL
-// ======================================================
-
-function onScanFailure(error){
-
-  // Sengaja dikosongkan.
-  // html5-qrcode akan terus mencari barcode.
-}
-
-
-// ======================================================
-// KIRIM KE GOOGLE APPS SCRIPT
-// ======================================================
-
-function sendToParent(code){
-
-  const data = {
-
-    type: mode === 'lokasi'
-      ? 'AZKO_LOKASI'
-      : 'AZKO_BARCODE',
-
-    barcode: code,
-
-    lokasi: code,
-
-    mode: mode
-
-  };
-
-  console.log('Kirim ke parent:',data);
-
-  if(window.opener){
-
-    window.opener.postMessage(
-      data,
-      '*'
-    );
-
-  }
-
-  // Beri sedikit waktu agar parent menerima data
-  setTimeout(function(){
-
-    if(mode === 'artikel'){
-
-      statusBox.textContent =
-        '✓ Artikel terkirim. Scanner siap scan berikutnya.';
-
-    }else{
-
-      statusBox.textContent =
-        '✓ Lokasi terkirim. Scanner siap scan berikutnya.';
-
-    }
-
-    statusBox.className='status success';
-
-    lastCode='';
-
-  },800);
-
-}
-
-
-// ======================================================
-// BERSIHKAN
-// ======================================================
-
-function clearResult(){
-
-  result.value='';
-
-  lastCode='';
-
-  statusBox.textContent =
-    mode === 'artikel'
-    ? 'Siap scan ARTIKEL'
-    : 'Siap scan LOKASI';
-
-  statusBox.className='status info';
-
-}
-
-
-// ======================================================
-// TUTUP SCANNER
-// ======================================================
-
-async function closeScanner(){
-
-  try{
-
-    if(scanner && scanning){
-
-      await scanner.stop();
-
-      scanning=false;
-
-    }
-
+    const d=await getApi({action:'item',artikel:a});currentItem=d.data;
+    $('description').value=currentItem.description||'';
+    $('departemen').value=currentItem.departemen||'';
+    $('harga').value=money(currentItem.price);
+    $('iArtikel').textContent=currentItem.artikel;
+    await refreshStock();
+    toast('Artikel ditemukan.','ok');
   }catch(e){
-
-    console.log(e);
-
+    currentItem=null;$('description').value='';$('departemen').value='';$('harga').value='';$('stok').value='0';$('iArtikel').textContent='-';$('iStok').textContent='0';
+    toast(e.message,'bad');
   }
-
-  window.close();
-
 }
-
-
-// ======================================================
-// JALANKAN
-// ======================================================
-
-window.addEventListener('load',function(){
-
-  startScanner();
-
-});
-
+async function refreshStock(){
+  const a=$('artikel').value.trim();if(!a)return;
+  const d=await getApi({action:'stock',artikel:a}),s=Number(d.data.stock)||0;
+  $('stok').value=s;$('iStok').textContent=s;
+}
+function qtyInfo(){
+  $('iQty').textContent=Number($('qty').value)||0;
+  const q=Number($('qty').value)||0,s=Number($('stok').value)||0;
+  $('qty').style.borderColor=type==='KELUAR'&&q>s?'#b42318':'';
+}
+async function saveTx(){
+  const artikel=$('artikel').value.trim(),lokasi=$('lokasi').value.trim(),quantity=Number($('qty').value);
+  if(!artikel)return toast('Artikel/barcode wajib diisi.','bad');
+  if(!currentItem){await cariArtikel();if(!currentItem)return;}
+  if(!lokasi)return toast('Lokasi wajib diisi atau discan.','bad');
+  if(!quantity||quantity<=0)return toast('Quantity harus lebih dari 0.','bad');
+  const stock=Number($('stok').value)||0;
+  if(type==='KELUAR'&&quantity>stock)return toast('Stok tidak cukup. Stok saat ini: '+stock,'bad');
+  const b=$('save');b.disabled=true;b.textContent='Menyimpan...';
+  try{
+    const d=await postApi({action:'saveTransaction',type,artikel,location:lokasi,quantity});
+    $('stok').value=d.data.stock;$('iStok').textContent=d.data.stock;$('qty').value='';$('lokasi').value='';$('iQty').textContent='0';
+    toast(d.message+' Stok sekarang: '+d.data.stock,'ok');
+  }catch(e){toast('Gagal menyimpan: '+e.message,'bad')}
+  finally{b.disabled=false;b.textContent=type==='MASUK'?'✓ Simpan Barang Masuk':'✓ Simpan Barang Keluar'}
+}
+async function openScanner(target){
+  scannerTarget=target;$('scanTitle').textContent=target==='artikel'?'Scan Artikel / Barcode':'Scan Lokasi';$('scanMsg').textContent='Meminta izin kamera...';$('modal').classList.add('show');
+  for(let i=0;i<30&&!window.Html5Qrcode;i++)await new Promise(r=>setTimeout(r,100));
+  if(!window.Html5Qrcode){$('scanMsg').textContent='Library scanner belum termuat.';return}
+  try{
+    scanner=new Html5Qrcode('reader');
+    const cams=await Html5Qrcode.getCameras();if(!cams.length)throw Error('Kamera tidak ditemukan.');
+    let cam=cams.find(c=>/back|rear|environment/i.test(c.label||''))||cams[0];
+    await scanner.start(cam.id,{fps:10,qrbox:(w,h)=>{const s=Math.max(200,Math.min(320,Math.min(w,h)*.72));return{width:s,height:s}},aspectRatio:1},onScan,()=>{});
+    scannerRunning=true;$('scanMsg').textContent='Arahkan kamera ke barcode.';
+  }catch(e){
+    scannerRunning=false;$('scanMsg').innerHTML='<b>Kamera gagal dibuka.</b><br><br>'+esc(e.message)+'<br><br>Pastikan website HTTPS dan izin kamera browser aktif.';toast('Kamera gagal: '+e.message,'bad');
+  }
+}
+function onScan(text){
+  const v=String(text||'').trim();if(!v)return;
+  if(scannerTarget==='artikel'){$('artikel').value=v;closeScanner();cariArtikel()}
+  else{$('lokasi').value=v;closeScanner();$('qty').focus();toast('Lokasi berhasil discan: '+v,'ok')}
+}
+async function closeScanner(){
+  if(scanner){try{if(scannerRunning)await scanner.stop()}catch(e){}try{await scanner.clear()}catch(e){}}
+  scanner=null;scannerRunning=false;scannerTarget=null;$('reader').innerHTML='';$('modal').classList.remove('show');
+}
+async function loadTx(t){
+  section('riwayat');$('tbody').innerHTML='<tr><td colspan="8" class="empty">Memuat...</td></tr>';
+  try{
+    const d=await getApi({action:'transactions',type:t}),rows=(d.data||[]).reverse();
+    if(!rows.length){$('tbody').innerHTML='<tr><td colspan="8" class="empty">Belum ada transaksi.</td></tr>';return}
+    $('tbody').innerHTML=rows.map(r=>`<tr><td>${esc(new Date(r.tanggal).toLocaleString('id-ID'))}</td><td><b>${esc(r.artikel)}</b></td><td>${esc(r.description)}</td><td>${esc(r.departemen)}</td><td>${esc(r.lokasi)}</td><td><b>${Number(r.qty)||0}</b></td><td>${money(r.harga)}</td><td>${money(r.total)}</td></tr>`).join('');
+  }catch(e){$('tbody').innerHTML='<tr><td colspan="8" class="empty">'+esc(e.message)+'</td></tr>';toast(e.message,'bad')}
+}
+function resetForm(){
+  currentItem=null;$('artikel').value='';$('description').value='';$('departemen').value='';$('harga').value='';$('stok').value='0';$('lokasi').value='';$('qty').value='';$('iArtikel').textContent='-';$('iStok').textContent='0';$('iQty').textContent='0';$('artikel').focus();
+}
+window.addEventListener('load',()=>{setType('MASUK');if(ready())testApi();else{$('status').className='status bad';$('status').textContent='● Masukkan URL API'}});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeScanner()});
 </script>
-
 </body>
 </html>
