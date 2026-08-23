@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AZKO Scanner</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #07111f;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  width: min(95%, 650px);
+  background: #101b2b;
+  padding: 22px;
+  border-radius: 18px;
+}
+
+.logo {
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.subtitle {
+  color: #9eafc3;
+  margin: 5px 0 20px;
+}
+
+.mode {
+  display: inline-block;
+  padding: 8px 14px;
+  background: #075cff;
+  border-radius: 20px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+#reader {
+  width: 100%;
+  background: #000;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.status {
+  text-align: center;
+  padding: 18px 5px;
+  min-height: 50px;
+  color: #b8c5d5;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #46576e;
+  background: #172337;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #087f3f;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.back {
+  background: transparent;
+  border: 1px solid #46576e;
+}
+
+.error {
+  color: #ff8585;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">AZKO</div>
+
+  <div class="subtitle">
+    Inventory Management
+  </div>
+
+  <div id="mode" class="mode">
+    SCAN ARTIKEL
+  </div>
+
+  <div id="reader"></div>
+
+  <div id="status" class="status">
+    Meminta izin kamera...
+  </div>
+
+  <input
+    id="manualCode"
+    type="text"
+    placeholder="Atau ketik barcode / lokasi..."
+    autocomplete="off"
+  >
+
+  <button onclick="manualScan()">
+    Gunakan Input
+  </button>
+
+  <button
+    class="back"
+    onclick="backToApp()">
+    ← Kembali ke Aplikasi
+  </button>
+
+</div>
+
+<script>
+
+const params =
+  new URLSearchParams(location.search);
+
+const mode =
+  params.get("mode") || "article";
+
+const returnUrl =
+  params.get("return") || "";
+
+const modeEl =
+  document.getElementById("mode");
+
+const statusEl =
+  document.getElementById("status");
+
+let scanner = null;
+let scanned = false;
+
+
+/* =========================
+   MODE
+========================= */
+
+if (mode === "location") {
+
+  modeEl.textContent =
+    "SCAN LOKASI";
+
+} else {
+
+  modeEl.textContent =
+    "SCAN ARTIKEL / BARCODE";
+
+}
+
+
+/* =========================
+   KEMBALI KE APLIKASI
+========================= */
+
+function backToApp() {
+
+  if (returnUrl) {
+
+    location.href = returnUrl;
+
+  } else {
+
+    history.back();
+
+  }
+
+}
+
+
+/* =========================
+   HASIL SCAN
+========================= */
+
+function finishScan(code) {
+
+  if (scanned) return;
+
+  code =
+    String(code || "").trim();
+
+  if (!code) return;
+
+  scanned = true;
+
+  statusEl.textContent =
+    "Berhasil membaca: " + code;
+
+  if (scanner) {
+
+    scanner.stop()
+      .catch(() => {});
+
+  }
+
+  if (!returnUrl) {
+
+    alert(code);
+
+    return;
+
+  }
+
+  const separator =
+    returnUrl.includes("?")
+      ? "&"
+      : "?";
+
+  const url =
+    returnUrl +
+    separator +
+    "scan=" +
+    encodeURIComponent(code) +
+    "&scanMode=" +
+    encodeURIComponent(mode);
+
+  setTimeout(function() {
+
+    location.href = url;
+
+  }, 500);
+
+}
+
+
+/* =========================
+   SCAN BERHASIL
+========================= */
+
+function onScanSuccess(decodedText) {
+
+  finishScan(decodedText);
+
+}
+
+
+/* =========================
+   START CAMERA
+========================= */
+
+async function startCamera() {
+
+  try {
+
+    if (
+      !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia
+    ) {
+
+      statusEl.innerHTML =
+        '<span class="error">' +
+        'Browser tidak mendukung akses kamera.' +
+        '</span>';
+
+      return;
+
+    }
+
+    scanner =
+      new Html5Qrcode("reader");
+
+    const config = {
+
+      fps: 10,
+
+      qrbox: {
+        width: 280,
+        height: 180
+      },
+
+      formatsToSupport: [
+
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.CODE_128,
+        Html5QrcodeSupportedFormats.CODE_39,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E,
+        Html5QrcodeSupportedFormats.QR_CODE
+
+      ]
+
+    };
+
+    await scanner.start(
+
+      {
+        facingMode: {
+          ideal: "environment"
+        }
+      },
+
+      config,
+
+      onScanSuccess,
+
+      function(error) {
+        // abaikan frame yang belum terbaca
+      }
+
+    );
+
+    statusEl.textContent =
+      "Kamera aktif. Arahkan ke barcode.";
+
+  } catch (error) {
+
+    console.error(error);
+
+    statusEl.innerHTML =
+      '<span class="error">' +
+      'Kamera gagal dibuka.<br><br>' +
+      'Izinkan akses kamera pada browser.' +
+      '</span>';
+
+  }
+
+}
+
+
+/* =========================
+   INPUT MANUAL
+========================= */
+
+function manualScan() {
+
+  const code =
+    document
+      .getElementById("manualCode")
+      .value
+      .trim();
+
+  if (!code) {
+
+    alert(
+      mode === "location"
+        ? "Masukkan lokasi."
+        : "Masukkan barcode."
+    );
+
+    return;
+
+  }
+
+  finishScan(code);
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+window.addEventListener(
+  "load",
+  function() {
+
+    setTimeout(
+      startCamera,
+      500
+    );
+
+  }
+);
+
+</script>
+
+</body>
+</html>
